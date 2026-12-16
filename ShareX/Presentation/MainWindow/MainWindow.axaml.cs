@@ -691,11 +691,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Avalonia.Size availableSize = new(double.PositiveInfinity, double.PositiveInfinity);
         NavigationPanel.Measure(availableSize);
         TitleBar.Measure(availableSize);
+        CaptureToolbar.Measure(availableSize);
 
         double navigationHeight = Math.Ceiling(NavigationPanel.DesiredSize.Height);
         double titleBarHeight = Math.Ceiling(TitleBar.DesiredSize.Height);
         double frameHeight = WindowFrameThickness * 2;
-        double windowHeight = navigationHeight + titleBarHeight + frameHeight;
+        double windowHeight = navigationHeight + titleBarHeight + CaptureToolbar.DesiredSize.Height + frameHeight;
 
         if (windowHeight <= 0 || double.IsNaN(windowHeight) || double.IsInfinity(windowHeight))
         {
@@ -736,6 +737,32 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         return grid;
+    }
+
+    private void OnNewSnipClick(object? sender, RoutedEventArgs e)
+    {
+        QueueGridMenuEntry(_navigationMenuBuilder.CreateRegionCaptureEntry());
+    }
+
+    private void OnRecordClick(object? sender, RoutedEventArgs e)
+    {
+        QueueGridMenuEntry(_navigationMenuBuilder.CreateScreenRecordingEntry());
+    }
+
+    private void OnCaptureModeClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            TryOpenContextMenu(BuildContextMenu(_navigationMenuBuilder.BuildCaptureMenu()), button, PlacementMode.Bottom);
+        }
+    }
+
+    private void OnCaptureDelayClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            TryOpenContextMenu(BuildContextMenu(_navigationMenuBuilder.BuildScreenshotDelayMenu()), button, PlacementMode.Bottom);
+        }
     }
 
     private void OnNavigationClick(object? sender, RoutedEventArgs e)

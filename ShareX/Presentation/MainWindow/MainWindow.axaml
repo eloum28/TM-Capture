@@ -228,7 +228,7 @@
             Background="{DynamicResource ShareX.Brush.Background.Main}"
             BorderBrush="{DynamicResource ShareX.Brush.Border}"
             BorderThickness="1">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,Auto,*">
             <Border x:Name="TitleBar"
                     Grid.Row="0"
                     Height="38"
@@ -315,8 +315,39 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <Border x:Name="CaptureToolbar"
+                    Grid.Row="1"
+                    Padding="10,6"
+                    Background="{DynamicResource ShareX.Brush.Background.Toolbar}"
+                    BorderBrush="{DynamicResource ShareX.Brush.Separator}"
+                    BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Click="OnNewSnipClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Camera}" FontSize="16"/>
+                                <TextBlock Text="New snip"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnRecordClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.ScreenRecording}" FontSize="16"/>
+                                <TextBlock Text="Record"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Capture mode" Click="OnCaptureModeClick"/>
+                        <Button Content="Delay" Click="OnCaptureDelayClick"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="ShowToolsButton"
+                                  Grid.Column="1"
+                                  Content="All tools"
+                                  ToolTip.Tip="Show or hide the full ShareX tool menu"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
         <Border Grid.Column="0"
+                IsVisible="{Binding #ShowToolsButton.IsChecked}"
                 MinWidth="{DynamicResource ShareX.Density.Nav.MinWidth}"
                 Background="{DynamicResource ShareX.Brush.Background.Toolbar}"
                 BorderBrush="{DynamicResource ShareX.Brush.Border}"

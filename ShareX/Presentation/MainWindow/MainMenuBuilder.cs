@@ -119,7 +119,14 @@ internal sealed class MainMenuBuilder
         return items;
     }
 
-    private IReadOnlyList<MainMenuEntry> BuildCaptureMenu()
+    internal MainMenuEntry CreateRegionCaptureEntry() =>
+        Item(Strings.MainMenuBuilder_Region, AppIcons.Region, () => new CaptureRegion().Capture(!_trayMenu));
+
+    internal MainMenuEntry CreateScreenRecordingEntry() =>
+        Item(Strings.MainMenuBuilder_ScreenRecording, AppIcons.ScreenRecording,
+            () => TaskHelpers.StartScreenRecording(ScreenRecordOutput.FFmpeg, ScreenRecordStartMethod.Region));
+
+    internal IReadOnlyList<MainMenuEntry> BuildCaptureMenu()
     {
         bool autoHide = !_trayMenu;
         return new List<MainMenuEntry>
@@ -127,11 +134,10 @@ internal sealed class MainMenuBuilder
             Item(Strings.MainMenuBuilder_Fullscreen, AppIcons.Fullscreen, () => new CaptureFullscreen().Capture(autoHide)),
             Parent(Strings.MainMenuBuilder_Window, AppIcons.Window, BuildWindowMenu),
             Parent(Strings.MainMenuBuilder_Monitor, AppIcons.Monitor, BuildMonitorMenu),
-            Item(Strings.MainMenuBuilder_Region, AppIcons.Region, () => new CaptureRegion().Capture(autoHide)),
+            CreateRegionCaptureEntry(),
             Item(Strings.MainMenuBuilder_RegionTransparent, AppIcons.RegionTransparent, () => new CaptureRegionTransparent().Capture(autoHide)),
             Item(Strings.MainMenuBuilder_LastRegion, AppIcons.LastRegion, () => new CaptureLastRegion().Capture(autoHide)),
-            Item(Strings.MainMenuBuilder_ScreenRecording, AppIcons.ScreenRecording,
-                () => TaskHelpers.StartScreenRecording(ScreenRecordOutput.FFmpeg, ScreenRecordStartMethod.Region)),
+            CreateScreenRecordingEntry(),
             Item(Strings.MainMenuBuilder_ScreenRecordingGif, AppIcons.Film,
                 () => TaskHelpers.StartScreenRecording(ScreenRecordOutput.GIF, ScreenRecordStartMethod.Region)),
             Item(Strings.MainMenuBuilder_ScrollingCapture, AppIcons.ScrollingCapture, async () => await TaskHelpers.OpenScrollingCapture()),
@@ -204,7 +210,7 @@ internal sealed class MainMenuBuilder
         return items;
     }
 
-    private IReadOnlyList<MainMenuEntry> BuildScreenshotDelayMenu()
+    internal IReadOnlyList<MainMenuEntry> BuildScreenshotDelayMenu()
     {
         decimal current = ApplicationState.DefaultTaskSettings.CaptureSettings.ScreenshotDelay;
         List<MainMenuEntry> items = Enumerable.Range(0, 6)
