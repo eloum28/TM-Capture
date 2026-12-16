@@ -30,7 +30,7 @@ using System;
 
 namespace ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 
-/// <summary>Static pixel grid and center-cell outline for the region magnifier.</summary>
+/// <summary>Compact crosshair and center-cell outline for the region magnifier.</summary>
 public sealed class MagnifierPixelGrid : Control
 {
     public static readonly StyledProperty<IBrush> AccentBrushProperty =
@@ -38,8 +38,6 @@ public sealed class MagnifierPixelGrid : Control
 
     public static readonly StyledProperty<int> PixelCountProperty =
         AvaloniaProperty.Register<MagnifierPixelGrid, int>(nameof(PixelCount), 15);
-
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.FromArgb(75, 0, 0, 0));
 
     static MagnifierPixelGrid()
     {
@@ -86,37 +84,31 @@ public sealed class MagnifierPixelGrid : Control
         {
             scale *= transformScale;
         }
-        int left = SnapPhysical(originPhysicalX);
-        int top = SnapPhysical(originPhysicalY);
-        int right = SnapPhysical(originPhysicalX + Bounds.Width * scale);
-        int bottom = SnapPhysical(originPhysicalY + Bounds.Height * scale);
         int centerIndex = count / 2;
         int centerLeft = SnapPhysical(originPhysicalX + centerIndex * Bounds.Width * scale / count);
         int centerTop = SnapPhysical(originPhysicalY + centerIndex * Bounds.Height * scale / count);
         int centerRight = SnapPhysical(originPhysicalX + (centerIndex + 1) * Bounds.Width * scale / count);
         int centerBottom = SnapPhysical(originPhysicalY + (centerIndex + 1) * Bounds.Height * scale / count);
 
-        using (context.PushOpacity(75d / byte.MaxValue))
+        double centerX = Bounds.Width / 2;
+        double centerY = Bounds.Height / 2;
+        double gap = Math.Max(Bounds.Width / count / 2 + 2, 4);
+        double reach = Math.Min(gap + 8, Math.Min(centerX, centerY));
+        if (reach > gap)
         {
-            DrawPhysicalRectangle(context, AccentBrush, left, centerTop, centerLeft, centerBottom - 1, originPhysicalX, originPhysicalY, scale);
-            DrawPhysicalRectangle(context, AccentBrush, centerRight, centerTop, right, centerBottom - 1, originPhysicalX, originPhysicalY, scale);
-            DrawPhysicalRectangle(context, AccentBrush, centerLeft, top, centerRight - 1, centerTop, originPhysicalX, originPhysicalY, scale);
-            DrawPhysicalRectangle(context, AccentBrush, centerLeft, centerBottom, centerRight - 1, bottom, originPhysicalX, originPhysicalY, scale);
-        }
+            Pen outlinePen = new(Brushes.Black, 3);
+            Pen accentPen = new(AccentBrush, 1.5);
+            DrawArm(new Point(centerX - reach, centerY), new Point(centerX - gap, centerY));
+            DrawArm(new Point(centerX + gap, centerY), new Point(centerX + reach, centerY));
+            DrawArm(new Point(centerX, centerY - reach), new Point(centerX, centerY - gap));
+            DrawArm(new Point(centerX, centerY + gap), new Point(centerX, centerY + reach));
 
-        for (int index = 1; index < count; index++)
-        {
-            int x = SnapPhysical(originPhysicalX + index * Bounds.Width * scale / count);
-            int y = SnapPhysical(originPhysicalY + index * Bounds.Height * scale / count);
-            DrawPhysicalRectangle(context, GridBrush, x - 1, top, x, bottom, originPhysicalX, originPhysicalY, scale);
-            DrawPhysicalRectangle(context, GridBrush, left, y - 1, right, y, originPhysicalX, originPhysicalY, scale);
+            void DrawArm(Point start, Point end)
+            {
+                context.DrawLine(outlinePen, start, end);
+                context.DrawLine(accentPen, start, end);
+            }
         }
-
-        // Grid lines occupy the physical pixel immediately before each cell boundary.
-        // Start the center outline there too, matching the legacy magnifier while
-        // keeping its already-correct right and bottom edges unchanged.
-        centerLeft--;
-        centerTop--;
 
         DrawPhysicalOutline(
             context,

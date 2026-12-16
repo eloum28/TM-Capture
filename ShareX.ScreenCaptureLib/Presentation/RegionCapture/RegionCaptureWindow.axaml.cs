@@ -444,7 +444,8 @@ public partial class RegionCaptureWindow : Window
             RegionCaptureOptions.MagnifierSizeMinimum,
             RegionCaptureOptions.MagnifierSizeMaximum);
         options.MagnifierSize = magnifierSize;
-        double outerSize = magnifierSize + 2;
+        double displaySize = Math.Round(magnifierSize * 0.64);
+        double outerSize = displaySize + 2;
 
         Control circleOuter = this.FindControl<Control>("MagnifierCircleOuter")!;
         Control circleInner = this.FindControl<Control>("MagnifierCircleInner")!;
@@ -462,19 +463,19 @@ public partial class RegionCaptureWindow : Window
         circleOuter.Height = outerSize;
         squareOuter.Width = outerSize;
         squareOuter.Height = outerSize;
-        circleInner.Width = magnifierSize;
-        circleInner.Height = magnifierSize;
-        squareInner.Width = magnifierSize;
-        squareInner.Height = magnifierSize;
+        circleInner.Width = displaySize;
+        circleInner.Height = displaySize;
+        squareInner.Width = displaySize;
+        squareInner.Height = displaySize;
 
         Grid magnifierContent = this.FindControl<Grid>("MagnifierContent")!;
-        magnifierContent.Width = magnifierSize;
-        magnifierContent.Height = magnifierSize;
-        _magnifierImage.Width = magnifierSize;
-        _magnifierImage.Height = magnifierSize;
+        magnifierContent.Width = displaySize;
+        magnifierContent.Height = displaySize;
+        _magnifierImage.Width = displaySize;
+        _magnifierImage.Height = displaySize;
         magnifierContent.Clip = useSquare
             ? null
-            : new EllipseGeometry(new Rect(0, 0, magnifierSize, magnifierSize));
+            : new EllipseGeometry(new Rect(0, 0, displaySize, displaySize));
     }
 
     private void InitializeRegionResizeNodes()
