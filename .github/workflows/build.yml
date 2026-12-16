@@ -1,6 +1,7 @@
-name: Build ShareX
+name: Build Windows executable
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "**"
@@ -12,7 +13,55 @@ on:
       - "**/*.gitattributes"
 
 jobs:
+  tm-capture:
+    name: Build TM Capture for Windows x64
+    if: github.repository == 'eloum28/TM-Capture'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      FFMPEG_VERSION: "9.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish TM Capture
+        run: |
+          dotnet restore --runtime win-x64 ShareX.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build --no-restore --configuration Release -p:Platform=x64 --self-contained true /m ShareX.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish --no-build --configuration Release -p:Platform=x64 --self-contained true -o "ShareX\bin\Release\win-x64" "ShareX\ShareX.csproj"
+
+      - name: Download FFmpeg
+        run: |
+          $archivePath = Join-Path $env:RUNNER_TEMP "ffmpeg.zip"
+          $extractPath = Join-Path $env:RUNNER_TEMP "ffmpeg"
+          $ffmpegPlatform = "win64"
+          $downloadUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n${{ env.FFMPEG_VERSION }}-latest-$ffmpegPlatform-gpl-${{ env.FFMPEG_VERSION }}.zip"
+          Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath
+          Expand-Archive -Path $archivePath -DestinationPath $extractPath -Force
+          $ffmpegPath = Get-ChildItem -Path $extractPath -Filter "ffmpeg.exe" -Recurse -File | Select-Object -First 1
+          if ($null -eq $ffmpegPath) {
+            throw "ffmpeg.exe was not found in the downloaded archive."
+          }
+          $destinationPath = "${{ github.workspace }}\ShareX\bin\Release\win-x64\ffmpeg.exe"
+          Copy-Item -LiteralPath $ffmpegPath.FullName -Destination $destinationPath -Force
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v7
+        with:
+          name: TM-Capture-Windows-x64
+          path: ShareX/bin/Release/win-x64/
+          if-no-files-found: error
+
   build:
+    if: github.repository == 'ShareX/ShareX'
     name: Build
     runs-on: windows-latest
     environment: release
