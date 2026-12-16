@@ -22,6 +22,30 @@
         DragDrop.Drop="OnDrop">
 
     <Window.Styles>
+        <Style Selector="Button.new-snip">
+            <Setter Property="Background" Value="#166534"/>
+            <Setter Property="BorderBrush" Value="#166534"/>
+        </Style>
+        <Style Selector="Button.new-snip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#14532D"/>
+            <Setter Property="BorderBrush" Value="#14532D"/>
+        </Style>
+        <Style Selector="Button.new-snip:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#103E24"/>
+            <Setter Property="BorderBrush" Value="#103E24"/>
+        </Style>
+        <Style Selector="Button.scrolling-capture">
+            <Setter Property="Background" Value="#6D28D9"/>
+            <Setter Property="BorderBrush" Value="#6D28D9"/>
+        </Style>
+        <Style Selector="Button.scrolling-capture:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#5B21B6"/>
+            <Setter Property="BorderBrush" Value="#5B21B6"/>
+        </Style>
+        <Style Selector="Button.scrolling-capture:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#4C1D95"/>
+            <Setter Property="BorderBrush" Value="#4C1D95"/>
+        </Style>
         <Style Selector="Border.thumbnail-card">
             <Setter Property="Background" Value="{DynamicResource ShareX.Brush.Control.Background}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ShareX.Brush.Border}"/>
@@ -155,13 +179,6 @@
         </Style>
         <Style Selector="Border.task-row.selected controls|IconPresenter.task-status">
             <Setter Property="Foreground" Value="{DynamicResource ShareX.Brush.Accent.Foreground}"/>
-        </Style>
-        <Style Selector="Border.hotkey-panel">
-            <Setter Property="Background" Value="{DynamicResource ShareX.Brush.Background.Panel}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ShareX.Brush.Border}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="18"/>
         </Style>
         <Style Selector="Button.caption-button">
             <Setter Property="Width" Value="46"/>
@@ -323,10 +340,16 @@
                     BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Button Click="OnNewSnipClick">
+                        <Button Classes="new-snip" Click="OnNewSnipClick">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Camera}" FontSize="16"/>
-                                <TextBlock Text="New snip"/>
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Camera}" FontSize="16" Foreground="White"/>
+                                <TextBlock Text="New snip" Foreground="White" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="scrolling-capture" Click="OnScrollingCaptureClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.ScrollingCapture}" FontSize="16" Foreground="White"/>
+                                <TextBlock Text="{x:Static res:Strings.MainMenuBuilder_ScrollingCapture}" Foreground="White" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
                         <Button Click="OnRecordClick">
@@ -682,66 +705,6 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <Grid IsVisible="{Binding IsEmpty}" Margin="28">
-                    <Border Classes="hotkey-panel"
-                            MaxWidth="530"
-                            MaxHeight="430"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="9">
-                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Keyboard}" FontSize="22" Foreground="{DynamicResource ShareX.Brush.Accent.Icon}"/>
-                                <TextBlock Text="{x:Static res:Strings.MainWindow_ShareXHotkeys}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource ShareX.Brush.Text}"/>
-                            </StackPanel>
-                            <TextBlock Grid.Row="1"
-                                       Text="{x:Static res:Strings.MainWindow_HotkeyHint}"
-                                       TextAlignment="Center"
-                                       FontWeight="Normal"
-                                       TextWrapping="Wrap"
-                                       Margin="8,0,8,8"/>
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding HotkeyTips}" Grid.IsSharedSizeScope="True">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="local:HotkeyTipViewModel">
-                                            <Border BorderBrush="{DynamicResource ShareX.Brush.Border}" BorderThickness="0,1,0,0" Padding="6,8">
-                                                <Grid ColumnSpacing="10">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="24"/>
-                                                        <ColumnDefinition Width="Auto" MinWidth="155" SharedSizeGroup="HotkeyTipHotkey"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <controls:IconPresenter Icon="{x:Static icons:AppIcons.CircleCheck}"
-                                                                            IsVisible="{Binding IsRegistered}"
-                                                                            Foreground="{DynamicResource ShareX.Brush.Accent.Icon}"
-                                                                            FontSize="17"
-                                                                            HorizontalAlignment="Center"
-                                                                            VerticalAlignment="Center"/>
-                                                    <controls:IconPresenter Icon="{x:Static icons:AppIcons.CircleX}"
-                                                                            IsVisible="{Binding !IsRegistered}"
-                                                                            Foreground="#C65F5F"
-                                                                            FontSize="17"
-                                                                            HorizontalAlignment="Center"
-                                                                            VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Hotkey}"
-                                                               FontFamily="{DynamicResource ShareX.FontFamily.Monospace}"
-                                                               FontWeight="Normal"
-                                                               VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="2"
-                                                               Text="{Binding Description}"
-                                                               ToolTip.Tip="{Binding Description}"
-                                                               FontWeight="Normal"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               VerticalAlignment="Center"/>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
-                </Grid>
         </Grid>
 
         <Border x:Name="DropOverlay"

@@ -96,7 +96,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     internal ObservableCollection<ThumbnailItemViewModel> ThumbnailItems { get; } = new();
     // ThumbnailItems split into rows of _thumbnailColumns for the thumbnail view.
     internal ObservableCollection<ThumbnailRowViewModel> ThumbnailRows { get; } = new();
-    internal ObservableCollection<HotkeyTipViewModel> HotkeyTips { get; } = new();
     public AvaloniaBitmap? TitleBarIcon { get; private set; }
     public bool IsEmpty => ThumbnailItems.Count == 0;
     public bool IsListView => ApplicationState.Settings.TaskViewMode == TaskViewMode.ListView;
@@ -150,7 +149,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         BuildNavigation();
         ConfigureWindowHeightFromNavigation();
         RestoreWindowBounds();
-        RefreshHotkeyTips();
 
         ThumbnailItems.CollectionChanged += (_, _) => UpdateThumbnailRows();
 
@@ -384,7 +382,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         RequestedThemeVariant = ThemeManager.GetCurrentTheme();
         BuildNavigation();
-        RefreshHotkeyTips();
 
         foreach (ThumbnailItemViewModel item in ThumbnailItems)
         {
@@ -742,6 +739,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void OnNewSnipClick(object? sender, RoutedEventArgs e)
     {
         QueueGridMenuEntry(_navigationMenuBuilder.CreateRegionCaptureEntry());
+    }
+
+    private void OnScrollingCaptureClick(object? sender, RoutedEventArgs e)
+    {
+        QueueGridMenuEntry(_navigationMenuBuilder.CreateScrollingCaptureEntry());
     }
 
     private void OnRecordClick(object? sender, RoutedEventArgs e)
@@ -1525,21 +1527,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(IsEmpty));
         ScheduleImagePreviewUpdate();
-    }
-
-    private void RefreshHotkeyTips()
-    {
-        HotkeyTips.Clear();
-
-        if (ApplicationState.HotkeysConfigOrNull?.Hotkeys == null)
-        {
-            return;
-        }
-
-        foreach (HotkeySettings hotkey in ApplicationState.HotkeysConfig.Hotkeys.Where(x => x.HotkeyInfo.IsValidHotkey))
-        {
-            HotkeyTips.Add(new HotkeyTipViewModel(hotkey));
-        }
     }
 
     private IReadOnlyList<ThumbnailItemViewModel> GetSelectedItems()

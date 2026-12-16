@@ -126,6 +126,9 @@ internal sealed class MainMenuBuilder
         Item(Strings.MainMenuBuilder_ScreenRecording, AppIcons.ScreenRecording,
             () => TaskHelpers.StartScreenRecording(ScreenRecordOutput.FFmpeg, ScreenRecordStartMethod.Region));
 
+    internal MainMenuEntry CreateScrollingCaptureEntry() =>
+        Item(Strings.MainMenuBuilder_ScrollingCapture, AppIcons.ScrollingCapture, async () => await TaskHelpers.OpenScrollingCapture());
+
     internal IReadOnlyList<MainMenuEntry> BuildCaptureMenu()
     {
         bool autoHide = !_trayMenu;
@@ -140,7 +143,7 @@ internal sealed class MainMenuBuilder
             CreateScreenRecordingEntry(),
             Item(Strings.MainMenuBuilder_ScreenRecordingGif, AppIcons.Film,
                 () => TaskHelpers.StartScreenRecording(ScreenRecordOutput.GIF, ScreenRecordStartMethod.Region)),
-            Item(Strings.MainMenuBuilder_ScrollingCapture, AppIcons.ScrollingCapture, async () => await TaskHelpers.OpenScrollingCapture()),
+            CreateScrollingCaptureEntry(),
             Item(Strings.MainMenuBuilder_AutoCapture, AppIcons.AutoCapture, () => TaskHelpers.OpenAutoCapture()),
             MainMenuEntry.Separator(),
             new MainMenuEntry(Strings.MainMenuBuilder_ShowCursor, AppIcons.Pointer,
