@@ -19,6 +19,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
+      actions: read
     env:
       FFMPEG_VERSION: "9.1"
     steps:
@@ -39,6 +40,8 @@ jobs:
           dotnet publish --no-build --configuration Release -p:Platform=x64 --self-contained true -o "ShareX\bin\Release\win-x64" "ShareX\ShareX.csproj"
 
       - name: Download FFmpeg
+        id: ffmpeg
+        continue-on-error: true
         run: |
           $archivePath = Join-Path $env:RUNNER_TEMP "ffmpeg.zip"
           $extractPath = Join-Path $env:RUNNER_TEMP "ffmpeg"
@@ -52,6 +55,19 @@ jobs:
           }
           $destinationPath = "${{ github.workspace }}\ShareX\bin\Release\win-x64\ffmpeg.exe"
           Copy-Item -LiteralPath $ffmpegPath.FullName -Destination $destinationPath -Force
+
+      - name: Retrieve FFmpeg from the last successful toolbar package
+        if: steps.ffmpeg.outcome == 'failure'
+        uses: actions/download-artifact@v8
+        with:
+          name: TM-Capture-Windows-x64
+          path: ${{ runner.temp }}/previous-package
+          github-token: ${{ github.token }}
+          run-id: 49811923672
+
+      - name: Copy fallback FFmpeg
+        if: steps.ffmpeg.outcome == 'failure'
+        run: Copy-Item -LiteralPath "$env:RUNNER_TEMP\previous-package\ffmpeg.exe" -Destination "ShareX\bin\Release\win-x64\ffmpeg.exe" -ErrorAction Stop
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v7

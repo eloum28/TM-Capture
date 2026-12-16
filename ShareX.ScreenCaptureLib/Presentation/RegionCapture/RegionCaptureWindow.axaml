@@ -70,10 +70,10 @@
         <!-- HUD is deliberately separate from the image-pixel transform. -->
         <Canvas x:Name="HudCanvas" IsHitTestVisible="False">
             <StackPanel x:Name="MagnifierPanel"
-                        Spacing="10"
+                        Spacing="5"
                         IsVisible="False">
                 <Grid x:Name="MagnifierView">
-                    <!-- Legacy magnifier: white outer ring around a black inner ring. -->
+                    <!-- A light outer edge keeps the accent ring visible on dark backgrounds. -->
                     <Ellipse x:Name="MagnifierCircleOuter" Fill="White"/>
                     <Border x:Name="MagnifierSquareOuter"
                             Background="White"
@@ -83,24 +83,24 @@
                                Stretch="Fill"
                                RenderOptions.BitmapInterpolationMode="None"/>
                         <capture:MagnifierPixelGrid x:Name="MagnifierPixelGrid"
-                                                    AccentBrush="{DynamicResource ShareX.Brush.Accent.Start}"
+                                                    AccentBrush="#C4B5FD"
                                                     RenderOptions.EdgeMode="Aliased"
                                                     IsHitTestVisible="False"/>
                     </Grid>
                     <Ellipse x:Name="MagnifierCircleInner"
-                             Stroke="Black"
-                             StrokeThickness="1"
+                             Stroke="#7C3AED"
+                             StrokeThickness="2"
                              IsHitTestVisible="False"/>
                     <Border x:Name="MagnifierSquareInner"
-                            BorderBrush="Black"
-                            BorderThickness="1"
+                            BorderBrush="#7C3AED"
+                            BorderThickness="2"
                             IsVisible="False"
                             IsHitTestVisible="False"
                             RenderOptions.EdgeMode="Aliased"/>
                 </Grid>
                 <Border x:Name="PointerInfoPanel"
                         HorizontalAlignment="Center"
-                        Padding="7,4"
+                        Padding="5,2"
                         CornerRadius="5"
                         Background="{DynamicResource ShareX.Brush.Background.Main}"
                         BorderBrush="{DynamicResource ShareX.Brush.Border}"
