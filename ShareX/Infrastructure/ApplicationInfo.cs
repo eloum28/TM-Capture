@@ -34,7 +34,7 @@ namespace ShareX;
 internal static class ApplicationInfo
 {
     internal const string Name = "TM Capture";
-    internal const string MutexName = "82E6AC09-0FEF-4390-AD9F-0DD3F5561EFC";
+    internal const string MutexName = "6F252210-0107-44CE-AB07-C3DEC55BD89A";
     internal static readonly string PipeName = $"{Environment.MachineName}-{Environment.UserName}-{Name}";
 
     internal const ShareXBuild Build =
