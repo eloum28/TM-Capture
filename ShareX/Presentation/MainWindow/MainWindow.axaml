@@ -335,8 +335,18 @@
                                 <TextBlock Text="Record"/>
                             </StackPanel>
                         </Button>
-                        <Button Content="Capture mode" Click="OnCaptureModeClick"/>
-                        <Button Content="Delay" Click="OnCaptureDelayClick"/>
+                        <Button Click="OnCaptureModeClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Region}" FontSize="16"/>
+                                <TextBlock Text="Capture mode"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnCaptureDelayClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Timer}" FontSize="16"/>
+                                <TextBlock Text="Delay"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                     <ToggleButton x:Name="ShowToolsButton"
                                   Grid.Column="1"
